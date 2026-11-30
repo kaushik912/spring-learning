@@ -1,7 +1,17 @@
 variable "location" {
-  description = "Region. If PostgreSQL Flexible Server is restricted on your subscription here, try another (e.g. centralus)."
+  description = "Region for everything except PostgreSQL."
   type        = string
   default     = "eastus2"
+}
+
+variable "postgres_location" {
+  description = <<-EOT
+    PostgreSQL Flexible Server region. Trial subscriptions are blocked in many regions
+    (eastus2, eastus, westus2, southcentralus, westeurope, southindia as of 2026-11).
+    Check: az postgres flexible-server list-skus -l <region> --query "[0].reason" -o tsv  (empty = allowed)
+  EOT
+  type        = string
+  default     = "centralus"
 }
 
 variable "deploy_app" {

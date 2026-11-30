@@ -39,6 +39,22 @@ Use the same `AZURE_CONFIG_DIR` in every shell (Terraform, `az`, scripts), or on
 | "Please run 'az login'" after a while | session expired, or `az logout` ran in another shell sharing the same `AZURE_CONFIG_DIR` | log in again |
 | Terraform `401`/`403` or "subscription not found" | `ARM_SUBSCRIPTION_ID` not exported in this shell, or logged into another tenant | re-run the `export` lines above |
 
+### Terraform gotchas (hit on first deploy, already fixed in `infra/`)
+| Symptom | Cause | Fix (already in the code) |
+|---|---|---|
+| `403 KeyBasedAuthenticationNotPermitted` on the storage account | account keys are disabled, but the provider used a key to check the Blob service | `storage_use_azuread = true` in the provider block |
+| `404 ResourceNotFound` "retrieving static website properties" | provider reads optional static-website/queue settings over the data plane | `features { storage { data_plane_available = false } }` (we use neither feature) |
+| PostgreSQL `ParameterOutOfRange: 'Version' should be in: []` | free trial is blocked from PostgreSQL in that region (empty list = no capacity) | PostgreSQL has its own `postgres_location` (default `centralus`); rest stays in `location` |
+| `terraform apply` sits silently before any "Creating..." | provider auto-registers ~70 resource providers on start | `export ARM_RESOURCE_PROVIDER_REGISTRATIONS=none` (you registered the needed ones in Step 0) |
+| Storage account shows "must be replaced" after a failed apply | Terraform marked it *tainted* when creation half-failed | expected: let it replace |
+
+Check which regions allow PostgreSQL on your subscription (empty reason = allowed):
+```bash
+for r in centralus westus3 northcentralus canadacentral eastus2; do
+  printf "%-16s %s\n" $r "$(az postgres flexible-server list-skus -l $r --query '[0].reason' -o tsv)"
+done
+```
+
 **Free-trial gotcha for Step 2:** free trials block ACR Tasks, so `az acr build` fails with `TasksOperationsNotAllowed`. Use Step 2 **Option B** (local Docker), or upgrade to pay-as-you-go (remaining credit still applies).
 
 ## Step 1: Create the infrastructure (no app yet)

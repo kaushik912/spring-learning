@@ -4,7 +4,7 @@
 resource "azurerm_postgresql_flexible_server" "pg" {
   name                          = "pg-catalog-${local.suffix}"
   resource_group_name           = azurerm_resource_group.rg.name
-  location                      = var.location
+  location                      = var.postgres_location # may differ from the rest (trial region limits)
   version                       = "16"
   sku_name                      = "B_Standard_B1ms" # burstable, cheapest
   storage_mb                    = 32768
