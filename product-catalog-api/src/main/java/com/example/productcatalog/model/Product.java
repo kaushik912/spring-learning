@@ -25,6 +25,9 @@ public class Product {
     @Positive(message = "price must be greater than 0")
     private BigDecimal price;
 
+    // Blob name of the product image (null = no image). Image bytes live in Blob Storage, not the DB.
+    private String imageBlobName;
+
     public Product() {}
 
     public Product(String name, String description, BigDecimal price) {
@@ -44,4 +47,7 @@ public class Product {
 
     public BigDecimal getPrice() { return price; }
     public void setPrice(BigDecimal price) { this.price = price; }
+
+    public String getImageBlobName() { return imageBlobName; }
+    public void setImageBlobName(String imageBlobName) { this.imageBlobName = imageBlobName; }
 }
