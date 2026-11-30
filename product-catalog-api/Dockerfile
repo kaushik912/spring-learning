@@ -1,4 +1,4 @@
-# Multi-stage, non-root. Built remotely in Azure (`az acr build`), so no local Docker needed.
+# Multi-stage, non-root. Build with `az acr build` (pay-as-you-go) or local `docker build` + push (free trial). See AZURE.md Step 2.
 FROM maven:3.9-eclipse-temurin-17 AS build
 WORKDIR /src
 COPY pom.xml .
