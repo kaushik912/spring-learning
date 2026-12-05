@@ -1,0 +1,9 @@
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: transferlab
+      POSTGRES_USER: transferlab
+      POSTGRES_PASSWORD: transferlab
+    ports:
+      - "5434:5432"
