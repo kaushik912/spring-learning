@@ -12,3 +12,6 @@ Umbrella repo for Spring / Spring Boot learning projects.
   once (ShedLock, unique keys, retries, idempotency). Four demos of the same problem: a simple status-table design
   (plain SQL and JPA), a heavy hand-rolled outbox/workers design, and a Kafka design (consumer group + dead-letter
   topic). Start with its README.
+- [`transfer-lab/`](transfer-lab/) — the same A→B / B→A money transfer made concurrency-safe three ways
+  (pessimistic lock, optimistic `@Version` + retry, atomic conditional `UPDATE`), with tests, a lost-update
+  baseline, interview Q&A and a Postgres cheat sheet.
