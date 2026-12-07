@@ -1,0 +1,20 @@
+main { max-width: 800px; margin: 0 auto; padding: 1rem; font-family: system-ui, sans-serif; }
+header { display: flex; justify-content: space-between; align-items: center; }
+.card { border: 1px solid #8886; border-radius: 8px; padding: 1rem; margin: .5rem 0; display: flex; flex-direction: column; gap: .5rem; }
+.events { list-style: none; padding: 0; }
+.events .card { cursor: pointer; }
+.row { display: flex; gap: .5rem; }
+button { padding: .4rem .8rem; border-radius: 6px; border: 1px solid #8886; cursor: pointer; }
+button.secondary { background: transparent; }
+.error { color: #c0392b; }
+.ok { color: #1e8449; }
+.seat-row { display: flex; gap: 4px; margin: 4px 0; align-items: center; }
+.row-label { width: 2rem; font-weight: bold; }
+.seat { width: 32px; height: 32px; padding: 0; font-size: .7rem; border: 1px solid #8886; }
+.seat.AVAILABLE { background: #27ae60; color: #fff; }
+.seat.HELD { background: #f39c12; }
+.seat.BOOKED { background: #7f8c8d; }
+.seat.MINE { background: #2980b9; color: #fff; }
+.seat:disabled { cursor: not-allowed; opacity: .7; }
+.legend { display: flex; gap: .5rem; align-items: center; margin: .5rem 0; }
+.legend .seat { display: inline-block; width: 14px; height: 14px; }
