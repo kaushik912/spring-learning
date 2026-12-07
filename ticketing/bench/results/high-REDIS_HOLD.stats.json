@@ -1,0 +1,1 @@
+{"strategy":"REDIS_HOLD","optimisticConflicts":0,"bookings":20,"peakActiveConnections":1,"doubleBookedSeats":0,"poolMax":10}
