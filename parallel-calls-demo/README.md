@@ -64,6 +64,12 @@ The first request is slower (warm-up). Tests: `./mvnw test`.
 
 Pass it to `supplyAsync(call, executor)`. Without it, the call runs on `ForkJoinPool.commonPool()`: few threads, shared JVM-wide, bad for blocking HTTP.
 
+Plain-Java equivalent of the virtual-thread executor:
+
+```java
+Executor executor = Executors.newVirtualThreadPerTaskExecutor();
+```
+
 ## Try it
 
 1. Set `spring.threads.virtual.enabled: false` and compare thread names in the log.
