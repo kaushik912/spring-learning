@@ -44,7 +44,7 @@ class DashboardService {
 
         // Depends on plan, so it starts only after plan returns.
         CompletableFuture<Offers> offers =
-                plan.thenComposeAsync(p -> async(() -> client.offers(p.code())), executor);
+                plan.thenApplyAsync(p -> client.offers(p.code()), executor);
 
         CompletableFuture.allOf(user, plan, usage, offers).join();
         return new Dashboard(user.join(), plan.join(), usage.join(), offers.join());

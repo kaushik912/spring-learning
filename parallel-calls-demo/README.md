@@ -47,7 +47,7 @@ The first request is slower (warm-up). Tests: `./mvnw test`.
 | Code | Why |
 |---|---|
 | `supplyAsync(call, executor)` | start a call without waiting |
-| `thenComposeAsync` | start `offers` once `plan` is back |
+| `thenApplyAsync` | start `offers` once `plan` is back |
 | `completeOnTimeout` | give up on optional data after 500 ms |
 | `exceptionally` | optional data failed: use a default |
 | `allOf(...).join()` | wait for everything |
