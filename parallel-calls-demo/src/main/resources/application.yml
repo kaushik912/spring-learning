@@ -1,0 +1,14 @@
+server:
+  port: 8088
+
+backend:
+  url: http://localhost:${server.port}   # the fake backends live in this same app
+
+spring:
+  threads:
+    virtual:
+      enabled: true
+  http:
+    clients:
+      connect-timeout: 1s
+      read-timeout: 2s

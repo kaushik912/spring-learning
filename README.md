@@ -11,6 +11,7 @@ Umbrella repo of small, self-contained Spring / Spring Boot projects. Each folde
 | [transfer-lab](transfer-lab/) | Money transfer made safe three ways, with interview Q&A |
 | [idempotency-key-race-demo](idempotency-key-race-demo/) | Check-then-act idempotency race that double-charges |
 | [singleton-scope-bug-demo](singleton-scope-bug-demo/) | Shared singleton field race |
+| [parallel-calls-demo](parallel-calls-demo/) | Sequential vs parallel downstream calls with `CompletableFuture` and virtual threads |
 
 ## Kafka and messaging
 
