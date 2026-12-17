@@ -54,21 +54,7 @@ The first request is slower (warm-up). Tests: `./mvnw test`.
 
 ## Concept gotchas
 
-**What is `@Qualifier("applicationTaskExecutor") Executor executor`?**
-"Inject the `Executor` bean with this name." Spring Boot creates it; `spring.threads.virtual.enabled` decides the kind:
-
-| Setting | Bean |
-|---|---|
-| `true` | `SimpleAsyncTaskExecutor`: new virtual thread per task |
-| `false` | `ThreadPoolTaskExecutor`: pooled platform threads |
-
-Pass it to `supplyAsync(call, executor)`. Without it, the call runs on `ForkJoinPool.commonPool()`: few threads, shared JVM-wide, bad for blocking HTTP.
-
-Plain-Java equivalent of the virtual-thread executor:
-
-```java
-Executor executor = Executors.newVirtualThreadPerTaskExecutor();
-```
+See [gotchas.md](gotchas.md).
 
 ## Try it
 
