@@ -35,6 +35,3 @@ CREATE TABLE bookings (
     status     VARCHAR(20) NOT NULL DEFAULT 'CONFIRMED',
     created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
-
--- DB-level guarantee: one active booking per seat. Safety net under every lock strategy.
-CREATE UNIQUE INDEX uq_booking_active_seat ON bookings (seat_id) WHERE status <> 'CANCELLED';

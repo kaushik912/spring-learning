@@ -7,12 +7,12 @@ register/login (JWT) -> browse events/seats (public) -> `POST /bookings` (HELD, 
 
 ## Components
 - Spring Boot 4.1.2, Java 21, Maven, base package `com.kaushik.ticketing`.
-- Postgres 16 (Flyway V1-V4, `ddl-auto=validate`), Redis 7, Kafka KRaft (`apache/kafka:3.8.0`), all in `docker-compose.yml` (host ports 5433 / 6379 / 9092; WSL Postgres owns 5432).
+- Postgres 16 (Flyway V1-V4, `ddl-auto=validate`), Redis 7, Kafka KRaft (`apache/kafka:3.8.0`), all in `docker-compose.yml` (host ports 5433 / 6380 / 9092; WSL Postgres owns 5432, WSL Redis owns 6379).
 - React + TS (Vite) in `ui/`: login/register, event list, seat map, hold countdown (from server `expiresAt` in the `POST /bookings` response; cosmetic, client clock vs server clock), pay. Token in localStorage. Dev server :5173, API base `VITE_API_URL` (default :8080).
 
 ## Packages
 - `event`: entities/repos/service, public `GET /events`, `/events/{id}`, `/events/{id}/seats`.
-- `booking`: `SeatLockStrategy` x4 (NoLock, Pessimistic, Optimistic, RedisHold), `StrategyRegistry` (default `REDIS_HOLD`), `BookingService` (Micrometer `booking.reserve`), `POST /bookings` (`BookingDto` includes `expiresAt`, null for non-hold strategies), `HoldSweeper` (expired HELD -> CANCELLED, frees seat). Partial unique index `uq_booking_active_seat` is the DB backstop for all strategies.
+- `booking`: `SeatLockStrategy` x4 (NoLock, Pessimistic, Optimistic, RedisHold), `StrategyRegistry` (default `REDIS_HOLD`), `BookingService` (Micrometer `booking.reserve`), `POST /bookings` (`BookingDto` includes `expiresAt`, null for non-hold strategies), `HoldSweeper` (expired HELD -> CANCELLED, frees seat). No unique index on active bookings (removed for demo); strategy locks / `@Version` prevent double-booking.
 - `checkout`: `POST /checkout`; idempotency via `idempotency_keys` (same key+body replays, different body 422, declined payment -> 402 and key rolls back).
 - `payment`: `PaymentProvider` + `MockPaymentProvider`.
 - `messaging`: `Outbox` (written in checkout tx), `OutboxPoller` (`@Scheduled`, `FOR UPDATE SKIP LOCKED`, at-least-once), `KafkaConfig` (topic, retry/backoff, DLT), `NotificationConsumer`, `OrderCompletedEvent`.

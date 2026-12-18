@@ -12,6 +12,7 @@ Updated: 2026-11-02
 - None. Benchmarks need native k6 (installed) and app run with `dev,benchmark`.
 
 ## Last session
+- 2026-12-18: added `CONCEPT.md`; removed `uq_booking_active_seat` (see DECISIONS), dev DB recreated, 20 tests pass. Compose Redis host port -> 6380 (local WSL Redis owns 6379).
 - Session 6: Phase 4. Backend: `auth` pkg (SecurityConfig, AuthController, CurrentUser), `RateLimiter`, 429 handler, CORS; +4 tests (AuthSecurityTest); 20 tests pass. UI in `ui/`. Fixes found in manual e2e: default strategy -> REDIS_HOLD, users sequence resync, benchmark isolated (own DB `ticketing_bench` + Redis db 1, `/admin/cleanup`, `bench/setup-db.sh`). Run app: `docker compose up -d`, `./mvnw spring-boot:run -Dspring-boot.run.profiles=dev`, `cd ui && npm run dev`.
 - Session 5b: replaced AFTER_COMMIT publisher with polling transactional outbox (V4 `outbox`, `Outbox`, `OutboxPoller`); +1 test (unpublished row delivered later).
 - Session 5: Phase 3. Kafka KRaft in compose, `messaging` pkg (event, publisher AFTER_COMMIT, `@KafkaListener` NotificationConsumer, retry+DLT `booking-events.DLT`), `payment` pkg (mock), `checkout` pkg (`POST /checkout` + Idempotency-Key, V3 migration). 15 tests pass (3 new, Testcontainers Kafka).

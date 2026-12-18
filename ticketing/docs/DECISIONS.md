@@ -15,6 +15,7 @@ Format: decision - why - date. Don't re-litigate settled ones.
 - Benchmarks exclude NO_LOCK (unique index turns its races into errors; double-booking is proven in the concurrency test instead) - 2026-11-02
 - `dev` profile uses Flyway `out-of-order=true` so schema migrations below seed V1000 apply on existing dev DBs - 2026-11-02
 - Benchmark finding (not a change): with IDENTITY ids + partial unique index, optimistic never retries (index rejects loser before `@Version` check). Kept index as backstop - correctness over showing retries - 2026-11-02
+- Removed `uq_booking_active_seat` (V1 edited in place, DB recreated) so optimistic conflicts/retries are visible in the demo; supersedes the backstop decision above - 2026-12-18
 - k6 must run natively (docker k6 can't reach WSL-hosted app under Docker Desktop) - 2026-11-02
 - Checkout idempotency via DB table `idempotency_keys` inserted in same tx as confirm; same key+different body -> 422; declined payment rolls back key - 2026-11-02
 - Events go through a polling transactional outbox (table + `@Scheduled` poller, SKIP LOCKED) - fixes commit-vs-send dual write; at-least-once. Debezium CDC rejected for now (Connect + replication slot + heavier tests); keep as documented upgrade path - 2026-11-02

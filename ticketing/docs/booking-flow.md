@@ -4,7 +4,7 @@
 - JWT → userId; rate limit 10 holds/user/min (else 429)
 - Default strategy `REDIS_HOLD`: Redis `SET seat:hold:{id} {user} NX EX 5m`; key exists → seat taken
 - DB tx: seat available? → `markHeld()` → insert booking `HELD`, `expires_at = now+5m`
-- DB failure (incl. unique index `uq_booking_active_seat`) → delete Redis key, conflict
+- DB failure (incl. `@Version` conflict) → delete Redis key, conflict
 - 201 + `bookingId`; UI starts client-side countdown
 
 ## 2. Pay → `POST /checkout` + `Idempotency-Key`

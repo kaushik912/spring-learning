@@ -47,6 +47,7 @@ class SeatLockStrategyConcurrencyTest {
     @Autowired OptimisticStrategy optimistic;
     @Autowired RedisHoldStrategy redisHold;
     @Autowired HoldSweeper sweeper;
+    @Autowired io.micrometer.core.instrument.MeterRegistry meters;
 
     @BeforeEach
     void reset() {
@@ -61,16 +62,9 @@ class SeatLockStrategyConcurrencyTest {
 
     @Test
     void noLockDoubleBooks() throws Exception {
-        // The DB unique index would mask the race; drop it to show what NoLock really does.
-        jdbc.execute("DROP INDEX uq_booking_active_seat");
-        try {
-            int winners = race(noLock);
-            assertThat(winners).isGreaterThan(1);
-            assertThat(bookingRows()).isGreaterThan(1);
-        } finally {
-            jdbc.execute("DELETE FROM bookings");
-            jdbc.execute("CREATE UNIQUE INDEX uq_booking_active_seat ON bookings (seat_id) WHERE status <> 'CANCELLED'");
-        }
+        int winners = race(noLock);
+        assertThat(winners).isGreaterThan(1);
+        assertThat(bookingRows()).isGreaterThan(1);
     }
 
     @Test
@@ -81,8 +75,12 @@ class SeatLockStrategyConcurrencyTest {
 
     @Test
     void optimisticHasExactlyOneWinner() throws Exception {
+        double before = meters.counter("booking.optimistic.conflicts").count();
         assertThat(race(optimistic)).isEqualTo(1);
         assertThat(bookingRows()).isEqualTo(1);
+        double conflicts = meters.counter("booking.optimistic.conflicts").count() - before;
+        System.out.println("OPTIMISTIC version conflicts: " + conflicts);
+        assertThat(conflicts).isPositive();
     }
 
     @Test

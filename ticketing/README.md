@@ -8,12 +8,12 @@ Switchable via the `SeatLockStrategy` interface (`booking` package):
 
 | Strategy | Mechanism | Notes |
 |---|---|---|
-| `NO_LOCK` | read, sleep 20ms, write; no tx | Deliberately broken; proves double-booking (test drops the unique index to show it). |
+| `NO_LOCK` | read, sleep 20ms, write; no tx | Deliberately broken; proves double-booking. |
 | `PESSIMISTIC` | `SELECT ... FOR UPDATE` | Requests queue on the seat row. |
 | `OPTIMISTIC` | JPA `@Version` + 3 attempts | Loser fails at commit, retries, then sees BOOKED. |
 | `REDIS_HOLD` | `SET NX EX 300` wins hold, then DB HELD booking | Losers never touch the DB. `HoldSweeper` frees expired holds. |
 
-All but `NO_LOCK` also rely on the DB partial unique index `uq_booking_active_seat` as a backstop.
+No DB unique index on active bookings (removed for the demo): each strategy's own lock is what prevents double-booking.
 
 ## Architecture
 
@@ -42,7 +42,7 @@ UI http://localhost:3000, API http://localhost:8080. Demo seed data (events + se
 ### Local dev (app/UI outside Docker)
 
 ```bash
-docker compose up -d postgres redis kafka               # Postgres :5433, Redis :6379, Kafka :9092
+docker compose up -d postgres redis kafka               # Postgres :5433, Redis :6380, Kafka :9092
 ./mvnw spring-boot:run -Dspring-boot.run.profiles=dev   # API :8080, seeds demo data
 (cd ui && npm install && npm run dev)                   # UI :5173
 ./mvnw test                                             # needs Docker (Testcontainers)
@@ -86,6 +86,8 @@ bench/run.sh        # all strategies x {high, low} contention -> bench/results/,
 - **Low contention:** 100 users, 1000 seats, disjoint seats. Correct result: exactly 1000 winners.
 
 ## Results
+
+Measured **with** the `uq_booking_active_seat` unique index, since removed; not re-run.
 
 Single run each (after warmup), k6 v2.3.0 on WSL2, app + Postgres 16 + Redis 7 on one machine, Hikari pool = 10. Raw data in `bench/results/`.
 
