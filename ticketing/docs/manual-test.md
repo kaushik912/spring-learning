@@ -18,7 +18,7 @@ Short hold TTL + fast sweeper so the expiry demo (A6) takes seconds:
 
 ```bash
 cd ~/github_projs/portfolio-scratchpad/ticketing
-docker compose up -d postgres redis kafka        # Postgres :5433, Redis :6379, Kafka :9092
+docker compose up -d postgres redis kafka        # Postgres :5433, Redis :6380, Kafka :9092
 ./mvnw spring-boot:run -Dspring-boot.run.profiles=dev \
   -Dspring-boot.run.arguments="--ticketing.hold.ttl=PT20S --ticketing.hold.sweep-interval=PT5S"
 ```
@@ -197,7 +197,7 @@ done
 # each: 1 x 201, 19 x 409, bookings=1, doubleBookedSeats=0
 ```
 
-(`NO_LOCK` + the unique index returns 500s instead of double-booking; the double-booking proof is in `SeatLockStrategyConcurrencyTest`.)
+(`NO_LOCK` double-books; also asserted in `SeatLockStrategyConcurrencyTest`.)
 
 ## B4. Metrics, peek, cleanup
 
