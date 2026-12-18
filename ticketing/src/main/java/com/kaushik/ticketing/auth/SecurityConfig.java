@@ -4,7 +4,6 @@ import com.nimbusds.jose.jwk.source.ImmutableSecret;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.context.annotation.Profile;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -31,9 +30,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 /**
- * Stateless JWT (HS256, self-issued). Roles live in the {@code role} claim -> {@code ROLE_*} authorities.
- * Under the {@code benchmark} profile everything is open so k6 can hit /bookings and /admin without tokens.
- */
+ * Stateless JWT (HS256, self-issued). Roles live in the {@code role} claim -> {@code ROLE_*} authorities. */
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
@@ -80,7 +77,6 @@ public class SecurityConfig {
     }
 
     @Bean
-    @Profile("!benchmark")
     SecurityFilterChain secured(HttpSecurity http, JwtAuthenticationConverter converter) throws Exception {
         return base(http)
                 .authorizeHttpRequests(a -> a
@@ -93,14 +89,6 @@ public class SecurityConfig {
                         .requestMatchers("/admin/**").hasRole("ADMIN")
                         .anyRequest().hasAnyRole("USER", "ADMIN"))
                 .oauth2ResourceServer(o -> o.jwt(j -> j.jwtAuthenticationConverter(converter)))
-                .build();
-    }
-
-    @Bean
-    @Profile("benchmark")
-    SecurityFilterChain open(HttpSecurity http) throws Exception {
-        return base(http).authorizeHttpRequests(a -> a.anyRequest().permitAll())
-                .oauth2ResourceServer(o -> o.jwt(Customizer.withDefaults()))
                 .build();
     }
 

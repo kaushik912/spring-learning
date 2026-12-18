@@ -6,7 +6,7 @@ Umbrella repo of small, self-contained Spring / Spring Boot projects. Each folde
 
 | Project | What it shows |
 |---|---|
-| [ticketing](ticketing/) | Seat booking with 4 swappable lock strategies, k6 benchmarks, JWT, idempotent checkout, outbox to Kafka, React UI |
+| [ticketing](ticketing/) | Seat booking with 4 swappable lock strategies, JWT, idempotent checkout, outbox to Kafka, React UI |
 | [booking-system](booking-system/) | Movie seat booking using a conditional `UPDATE` |
 | [transfer-lab](transfer-lab/) | Money transfer made safe three ways, with interview Q&A |
 | [idempotency-key-race-demo](idempotency-key-race-demo/) | Check-then-act idempotency race that double-charges |

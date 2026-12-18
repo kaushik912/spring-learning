@@ -22,7 +22,7 @@ public class CheckoutController {
     public CheckoutResponse checkout(@RequestHeader("Idempotency-Key") @NotBlank String key,
                                      @RequestBody CheckoutRequest request,
                                      @AuthenticationPrincipal Jwt jwt) {
-        long userId = CurrentUser.resolve(jwt, request.userId());
-        return service.checkout(key, new CheckoutRequest(request.bookingId(), userId));
+        // any userId in the body is ignored: the JWT decides who is paying
+        return service.checkout(key, new CheckoutRequest(request.bookingId(), CurrentUser.id(jwt)));
     }
 }

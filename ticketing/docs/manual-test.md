@@ -2,15 +2,11 @@
 
 Copy-paste top to bottom. Needs `curl` and `jq`. Seeded data (profile `dev`): events 1-2, seats 1-60 (event 1 = seats 1-30).
 
-Two parts:
-- **Part A: normal mode** (JWT auth, hold -> pay -> Kafka email, idempotency, rate limit, RBAC). This is what the UI uses.
-- **Part B: benchmark mode** (strategy switching, races). Separate DB, no auth.
+Covers JWT auth, hold -> pay -> Kafka email, idempotency, rate limit, RBAC. Races are covered by `SeatLockStrategyConcurrencyTest`.
 
 Fastest way to try the UI instead: `docker compose up --build`, open http://localhost:3000.
 
 ---
-
-# Part A: normal mode
 
 ## A0. Start
 
@@ -110,7 +106,7 @@ done; echo                                         # 404 x10, then 429 x2
 
 # /admin/** needs ADMIN. A normal user is forbidden:
 curl -s -i -XPUT "$B/admin/strategy?type=NO_LOCK" -H "Authorization: Bearer $ALICE" | head -1   # 403
-# promote to ADMIN in the DB, log in again -> allowed (404 here: the /admin controller only exists in benchmark profile)
+# promote to ADMIN in the DB, log in again -> allowed (404 here: no /admin controller exists)
 PGPASSWORD=ticketing psql -h localhost -p 5433 -U ticketing ticketing -c "update users set role='ADMIN' where email='alice@example.com'"
 ADMIN=$(login alice@example.com)
 curl -s -i -XPUT "$B/admin/strategy?type=NO_LOCK" -H "Authorization: Bearer $ADMIN" | head -1   # 404
@@ -141,81 +137,6 @@ docker compose exec kafka /opt/kafka/bin/kafka-console-consumer.sh --bootstrap-s
 
 Dead-letter topic `booking-events.DLT`: a malformed message ends up there after retries (covered by `CheckoutKafkaIntegrationTest`).
 
----
+## Stop
 
-# Part B: benchmark mode
-
-Profile `benchmark` uses its own Postgres DB `ticketing_bench` and Redis db 1, so it never touches Part A's data. Security is open (no tokens) and the rate limit is off; `userId` goes in the body.
-
-## B0. Start
-
-```bash
-bench/setup-db.sh        # once: creates ticketing_bench
-./mvnw spring-boot:run -Dspring-boot.run.profiles=dev,benchmark \
-  -Dspring-boot.run.arguments="--ticketing.hold.ttl=PT20S --ticketing.hold.sweep-interval=PT5S"
-export B=localhost:8080
-```
-
-## B1. Reset + book
-
-`/admin/reset` also creates users 1..N and 1000 `BENCH` seats (ids from 61).
-
-```bash
-curl -s -XPOST "$B/admin/reset?users=20&seats=10"   # {"firstSeatId":61,"seats":10,"users":20}
-curl -s $B/admin/strategy                            # {"strategy":"REDIS_HOLD"} (app default)
-
-curl -s -XPUT "$B/admin/strategy?type=PESSIMISTIC"
-curl -s -XPOST $B/bookings -H 'Content-Type: application/json' -d '{"seatId":1,"userId":1}' | jq   # 201 CONFIRMED
-curl -s -i -XPOST $B/bookings -H 'Content-Type: application/json' -d '{"seatId":1,"userId":2}' | head -1   # 409
-curl -s -i -XPOST $B/bookings -H 'Content-Type: application/json' -d '{}' | head -1                          # 400
-```
-
-## B2. Switch strategy
-
-```bash
-curl -s -XPUT "$B/admin/strategy?type=OPTIMISTIC"    # switch while idle
-curl -s -XPOST $B/bookings -H 'Content-Type: application/json' -d '{"seatId":2,"userId":1}' | jq   # CONFIRMED
-
-# per-request override (benchmark profile only):
-curl -s -XPOST "$B/bookings?strategy=REDIS_HOLD" -H 'Content-Type: application/json' \
-  -d '{"seatId":3,"userId":1}' | jq                  # status HELD
-```
-
-Valid types: `NO_LOCK`, `PESSIMISTIC`, `OPTIMISTIC`, `REDIS_HOLD`.
-
-## B3. Race: 20 users, 1 seat (exactly one 201 expected)
-
-```bash
-for S in PESSIMISTIC OPTIMISTIC REDIS_HOLD; do
-  curl -s -XPOST "$B/admin/reset?users=20&seats=10" >/dev/null
-  curl -s -XPUT "$B/admin/strategy?type=$S" >/dev/null
-  echo "== $S"
-  seq 1 20 | xargs -P 20 -I{} curl -s -o /dev/null -w "%{http_code}\n" -XPOST $B/bookings \
-    -H 'Content-Type: application/json' -d '{"seatId":5,"userId":{}}' | sort | uniq -c
-  curl -s $B/admin/stats | jq -c '{bookings,doubleBookedSeats}'
-done
-# each: 1 x 201, 19 x 409, bookings=1, doubleBookedSeats=0
-```
-
-(`NO_LOCK` double-books; also asserted in `SeatLockStrategyConcurrencyTest`.)
-
-## B4. Metrics, peek, cleanup
-
-```bash
-curl -s "$B/actuator/metrics/booking.reserve?tag=strategy:PESSIMISTIC" | jq '.measurements'
-curl -s $B/admin/stats | jq    # bookings, doubleBookedSeats, optimisticConflicts, peakActiveConnections
-
-PGPASSWORD=ticketing psql -h localhost -p 5433 -U ticketing ticketing_bench \
-  -c "select id,user_id,seat_id,status,expires_at from bookings order by id"
-docker compose exec redis redis-cli -n 1 --scan --pattern 'seat:hold:*'    # benchmark uses Redis db 1
-
-curl -s -XPOST $B/admin/cleanup | jq    # removes bench bookings, BENCH seats, @bench.com users, holds
-```
-
-Full load test: `bench/run.sh` (needs native k6; cleans up on exit).
-
-## Notes
-
-- `/admin/*` and `?strategy=` only exist with profile `benchmark`.
-- `/admin/reset` wipes all bookings and holds in the benchmark DB; seats go back to AVAILABLE.
-- Stop: Ctrl+C the app; `docker compose down` (add `-v` to wipe the DB volume).
+Ctrl+C the app; `docker compose down` (add `-v` to wipe the DB volume).

@@ -98,8 +98,6 @@ else: DB transaction: seat = HELD, booking = HELD
 | Optimistic | fail at commit | conflicts rare |
 | Redis hold | rejected in Redis | **flash sale** |
 
-In the [benchmark](README.md#results) (100 users, 1 seat): median 48 ms for Redis hold vs 122 ms for pessimistic, and 1 DB connection at peak vs 10. (Single local run, before the unique index was removed.)
-
 ### Abandoned holds
 
 ```

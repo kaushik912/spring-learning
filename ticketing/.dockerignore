@@ -1,6 +1,5 @@
 target/
 ui/
-bench/results/
 .git/
 .github/
 *.md
