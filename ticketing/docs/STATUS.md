@@ -9,9 +9,10 @@ Updated: 2026-11-02
 - Next action: fresh-clone test (clone to temp dir, `docker compose down -v` first; ask user), push to see CI run, final ADR pass, user records GIF, optional Prometheus/Grafana.
 
 ## Blockers
-- None. Benchmarks need native k6 (installed) and app run with `dev,benchmark`.
+- None.
 
 ## Last session
+- 2026-12-18: removed benchmark mode (see DECISIONS).
 - 2026-12-18: added `CONCEPT.md`; removed `uq_booking_active_seat` (see DECISIONS), dev DB recreated, 20 tests pass. Compose Redis host port -> 6380 (local WSL Redis owns 6379).
 - Session 6: Phase 4. Backend: `auth` pkg (SecurityConfig, AuthController, CurrentUser), `RateLimiter`, 429 handler, CORS; +4 tests (AuthSecurityTest); 20 tests pass. UI in `ui/`. Fixes found in manual e2e: default strategy -> REDIS_HOLD, users sequence resync, benchmark isolated (own DB `ticketing_bench` + Redis db 1, `/admin/cleanup`, `bench/setup-db.sh`). Run app: `docker compose up -d`, `./mvnw spring-boot:run -Dspring-boot.run.profiles=dev`, `cd ui && npm run dev`.
 - Session 5b: replaced AFTER_COMMIT publisher with polling transactional outbox (V4 `outbox`, `Outbox`, `OutboxPoller`); +1 test (unpublished row delivered later).

@@ -5,7 +5,7 @@ import io.micrometer.core.instrument.Timer;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
-/** Delegates to the resolved strategy and records {@code booking.reserve} timers tagged by strategy + outcome. */
+/** Delegates to the active strategy and records {@code booking.reserve} timers tagged by strategy + outcome. */
 @Service
 @RequiredArgsConstructor
 public class BookingService {
@@ -13,8 +13,8 @@ public class BookingService {
     private final StrategyRegistry registry;
     private final MeterRegistry meters;
 
-    public Booking reserve(long seatId, long userId, StrategyType override) {
-        var type = registry.resolve(override);
+    public Booking reserve(long seatId, long userId) {
+        var type = registry.current();
         var sample = Timer.start(meters);
         String outcome = "error";
         try {

@@ -88,7 +88,7 @@ class AuthSecurityTest {
                         .content("{\"email\":\"admin@x.com\",\"password\":\"password123\"}"))
                 .andReturn().getResponse().getContentAsString();
         String adminToken = login.replaceAll(".*\"token\":\"([^\"]+)\".*", "$1");
-        // authorised (no /admin controller outside benchmark profile -> 404, not 403)
+        // authorised (no /admin controller exists -> 404, not 403)
         mvc.perform(put("/admin/strategy").param("type", "NO_LOCK").header("Authorization", "Bearer " + adminToken))
                 .andExpect(status().isNotFound());
     }
